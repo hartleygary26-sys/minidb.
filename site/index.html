@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PathForge — de la cartographie AD à Domain Admin, avec les preuves</title>
+<meta name="description" content="PathForge collecte Active Directory, calcule le chemin le plus discret vers Domain Admin, exécute les étapes et produit le rapport horodaté. Outil local, licence hors ligne.">
+<link rel="canonical" href="https://pathforge.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PathForge — BloodHound cartographie, PathForge marche le chemin">
+<meta property="og:description" content="Collecte AD, chemins pondérés par discrétion, exécution réelle, rapport prêt à livrer.">
+<meta property="og:url" content="https://pathforge.io/">
+<meta property="og:image" content="https://pathforge.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0d11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' fill='%230b0d11'/%3E%3Crect x='2' y='2' width='7' height='7' fill='%23e5484d'/%3E%3Crect x='11' y='11' width='7' height='7' fill='%23e5484d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d11;--bg2:#11141a;--line:#22262f;--fg:#e8eaf0;--mut:#8d95a5;--acc:#e5484d;--ok:#22c55e}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:16px;top:16px;background:var(--acc);color:#fff;padding:8px 14px;border-radius:4px;z-index:9}
+header{position:sticky;top:0;background:rgba(11,13,17,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
+.nav{display:flex;align-items:center;gap:28px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:500;letter-spacing:-.01em;text-decoration:none;font-size:15px}
+.brand svg{display:block}
+.nav nav{display:flex;gap:22px;margin-left:auto;font-size:13.5px}
+.nav nav a{color:var(--mut);text-decoration:none}
+.nav nav a:hover{color:var(--fg)}
+.btn{display:inline-block;padding:9px 16px;border-radius:5px;font-size:13.5px;font-weight:500;text-decoration:none;border:1px solid var(--line);transition:background .15s,border-color .15s}
+.btn-p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn-p:hover{background:#c93c41}
+.btn-s{color:var(--fg)}
+.btn-s:hover{background:var(--bg2);border-color:#333a47}
+.hero{padding:72px 0 56px;border-bottom:1px solid var(--line)}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:4px 11px;margin-bottom:22px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.12;letter-spacing:-.025em;font-weight:500;margin:0 0 18px;max-width:19ch}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--mut);font-size:16.5px;max-width:56ch;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:22px}
+.meta{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--mut)}
+.meta span::before{content:"· ";color:#3a4150}
+.meta span:first-child::before{content:""}
+.term{background:#080a0d;border:1px solid var(--line);border-radius:7px;margin-top:36px;overflow:hidden}
+.term-bar{display:flex;gap:6px;padding:10px 13px;border-bottom:1px solid var(--line)}
+.term-bar i{width:9px;height:9px;border-radius:50%;background:#2b3140}
+.term pre{margin:0;padding:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.75;overflow-x:auto;color:#c3cad8}
+.term .c{color:#5d6678}.term .g{color:var(--ok)}.term .y{color:#f59e0b}
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+h2{font-size:24px;font-weight:500;letter-spacing:-.02em;margin:0 0 10px}
+.sub{color:var(--mut);max-width:60ch;margin:0 0 36px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{border:1px solid var(--line);border-radius:6px;padding:20px;background:var(--bg2)}
+.card h3{font-size:14.5px;font-weight:500;margin:0 0 7px}
+.card p{margin:0;color:var(--mut);font-size:13.5px}
+.card .n{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--acc);display:block;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:12px}
+td:first-child{color:var(--fg)}
+.yes{color:var(--ok)}.no{color:#4d5666}
+.price{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.tier{border:1px solid var(--line);border-radius:6px;padding:22px;background:var(--bg2);display:flex;flex-direction:column}
+.tier.hl{border-color:var(--acc)}
+.tier .name{font-size:13px;color:var(--mut);margin-bottom:10px}
+.tier .amt{font-size:30px;font-weight:500;letter-spacing:-.02em;line-height:1}
+.tier .per{font-size:12px;color:var(--mut);margin:6px 0 18px}
+.tier ul{list-style:none;padding:0;margin:0 0 22px;font-size:13px;color:var(--mut);flex:1}
+.tier li{padding:5px 0 5px 20px;position:relative}
+.tier li::before{content:"—";position:absolute;left:0;color:#39404e}
+.tier .btn{text-align:center}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--mut)}
+details[open] summary::after{content:"−"}
+details p{color:var(--mut);font-size:13.5px;margin:10px 0 0;max-width:70ch}
+.final{text-align:center;padding:72px 0}
+.final h2{font-size:28px}
+.final .sub{margin-left:auto;margin-right:auto}
+footer{background:#080a0d;padding:44px 0 28px;font-size:12.5px;color:var(--mut)}
+.fcols{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:32px}
+footer h4{font-size:12px;color:var(--fg);font-weight:500;margin:0 0 10px}
+footer a{display:block;text-decoration:none;padding:3px 0}
+footer a:hover{color:var(--fg)}
+.legal{border-top:1px solid var(--line);padding-top:20px;font-size:11.5px;line-height:1.7;color:#69717f}
+.legal p{margin:0 0 8px}
+.copy{margin-top:16px;color:#4d5666}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:#1a1e26;padding:1px 5px;border-radius:3px}
+@media(max-width:720px){.nav nav{display:none}.hero{padding:52px 0 44px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header><div class="wrap"><div class="nav">
+<a class="brand" href="#"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#e5484d"/><rect x="12" y="1" width="7" height="7" rx="1.5" fill="#39404e"/><rect x="1" y="12" width="7" height="7" rx="1.5" fill="#39404e"/><rect x="12" y="12" width="7" height="7" rx="1.5" fill="#e5484d"/></svg>PathForge</a>
+<nav><a href="#how">Fonctionnement</a><a href="#features">Fonctionnalités</a><a href="#compare">Comparaison</a><a href="#pricing">Tarifs</a><a href="#faq">FAQ</a></nav>
+<a class="btn btn-p" href="#pricing">Télécharger</a>
+</div></div></header>
+
+<main id="main">
+<div class="wrap"><div class="hero">
+<div class="badge"><span class="dot"></span>v1.0 · Windows · macOS · Linux</div>
+<h1>BloodHound cartographie. <em>PathForge marche le chemin.</em></h1>
+<p class="lead">Collecte Active Directory, calcul du chemin le plus discret vers Domain Admin, exécution des étapes, preuve horodatée de chaque saut. Le rapport se rédige pendant l'attaque.</p>
+<div class="cta"><a class="btn btn-p" href="#pricing">Télécharger l'édition communautaire</a><a class="btn btn-s" href="#pricing">Voir les tarifs</a></div>
+<div class="meta"><span>Python 3.11</span><span>100 % local</span><span>Zéro télémétrie</span><span>Fonctionne hors ligne</span></div>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i></div>
+<pre><span class="c">$</span> python pathforge.py --demo --execute
+<span class="c">[*]</span> mode démo : lab embarqué
+<span class="c">[*]</span> calcul des chemins
+
+  chemin 1 <span class="c">(score 4)</span>
+   1. helpdesk <span class="c">-[GenericAll]-&gt;</span> svc_sql
+   2. svc_sql <span class="c">-[DCSync]-&gt;</span> CORP.LOCAL
+
+  chemin 2 <span class="c">(score 5)</span>
+   1. helpdesk <span class="c">-[AddMember]-&gt;</span> Server Operators
+   2. Server Operators <span class="c">-[AdminTo]-&gt;</span> DC01
+
+<span class="g">[+]</span> rapport : reports/pathforge-20261211-1412.html</pre></div>
+</div></div>
+
+<section id="how"><div class="wrap">
+<h2>Quatre étapes, aucune boîte noire</h2>
+<p class="sub">Chaque phase écrit son résultat sur disque. Tu peux arrêter après la cartographie et garder le graphe pour la mission suivante.</p>
+<div class="grid g3">
+<div class="card"><span class="n">01</span><h3>Collecte</h3><p>LDAP authentifié : utilisateurs, machines, groupes, ACL binaires, templates ADCS, délégations, sessions SMB. Aucun agent à déployer.</p></div>
+<div class="card"><span class="n">02</span><h3>Graphe</h3><p>SQLite local, arêtes typées et pondérées. Le score mesure le bruit généré, pas la distance : un chemin long et silencieux passe devant un raccourci bruyant.</p></div>
+<div class="card"><span class="n">03</span><h3>Exécution</h3><p>Reset de mot de passe, ajout de membre, WriteDacl, WriteOwner en Python pur. Kerberoast, RBCD, ESC1, DCSync délégués aux outils canoniques.</p></div>
+<div class="card"><span class="n">04</span><h3>Preuve</h3><p>Sortie brute de chaque commande conservée, mapping MITRE ATT&amp;CK, remédiation associée, export HTML prêt à joindre au livrable.</p></div>
+</div>
+</div></section>
+
+<section id="features"><div class="wrap">
+<h2>Ce que fait l'outil</h2>
+<p class="sub">Rien n'est simulé. Si une dépendance manque, l'étape sort en échec avec la raison exacte plutôt qu'en faux succès.</p>
+<div class="grid g2">
+<div class="card"><h3>Parseur de descripteurs de sécurité</h3><p>Lecture et réécriture complètes des ACL : SID, en-tête, propriétaire, DACL, reconstruction des ACE. C'est ce qui rend WriteOwner puis WriteDacl possibles sans outil externe.</p></div>
+<div class="card"><h3>Score de discrétion</h3><p>Chaque relation porte un poids de bruit. Le moteur trie les chemins par impact sur les journaux, pas par nombre de sauts.</p></div>
+<div class="card"><h3>Exécution réelle des ACL</h3><p>ForceChangePassword, AddMember, WriteDacl, WriteOwner en ldap3 direct. Kerberoast, AS-REP, RBCD, ESC1, DCSync via impacket et certipy.</p></div>
+<div class="card"><h3>Lab de démonstration embarqué</h3><p>Dix-huit objets, quatre chemins vers Domain Admins, zéro serveur à monter. Tu vois un rapport complet avant même d'avoir un domaine.</p></div>
+<div class="card"><h3>Licence hors ligne</h3><p>Clé HMAC vérifiée localement, sans appel réseau. Les fonctions payantes sont déverrouillées par la clé, pas par un serveur.</p></div>
+<div class="card"><h3>Rapport exploitable</h3><p>Chemins rejouables, captures horodatées, priorisation des remédiations, export HTML autonome. Conçu pour être annexé à un livrable client.</p></div>
+</div>
+</div></section>
+
+<section id="compare"><div class="wrap">
+<h2>Ce que ça change</h2>
+<p class="sub">Comparaison honnête : les outils gratuits sont excellents, ils s'arrêtent simplement avant l'exécution et la preuve.</p>
+<table><thead><tr><th>Capacité</th><th>PathForge</th><th>BloodHound CE</th><th>Certipy + Impacket</th></tr></thead>
+<tbody>
+<tr><td>Cartographie des chemins</td><td class="yes">Oui</td><td class="yes">Oui</td><td class="no">Manuelle</td></tr>
+<tr><td>Exécution automatisée</td><td class="yes">Oui</td><td class="no">Non</td><td class="no">Commande par commande</td></tr>
+<tr><td>Score de discrétion</td><td class="yes">Oui</td><td class="no">Non</td><td class="no">Non</td></tr>
+<tr><td>Preuve horodatée par étape</td><td class="yes">Oui</td><td class="no">Non</td><td class="no">Non</td></tr>
+<tr><td>Rapport HTML avec remédiations</td><td class="yes">Oui</td><td class="no">Non</td><td class="no">Non</td></tr>
+<tr><td>Lab de démo intégré</td><td class="yes">Oui</td><td class="no">Non</td><td class="no">Non</td></tr>
+<tr><td>Fichier unique, sans installation serveur</td><td class="yes">Oui</td><td class="no">Non (Neo4j)</td><td class="yes">Oui</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+<h2>Tarifs</h2>
+<p class="sub">Licence par opérateur, valable un an, mises à jour incluses. Pas de palier caché, pas de facturation à l'objet.</p>
+<div class="price">
+<div class="tier"><div class="name">Communauté</div><div class="amt">0 €</div><div class="per">pour toujours</div>
+<ul><li>Collecte et graphe complets</li><li>6 relations exécutables</li><li>2 000 objets maximum</li><li>Rapport avec mention d'édition</li><li>Lab de démonstration</li></ul>
+<a class="btn btn-s" href="https://github.com/TONCOMPTE/pathforge/releases/latest">Télécharger</a></div>
+<div class="tier hl"><div class="name">Solo</div><div class="amt">490 €</div><div class="per">par an et par opérateur</div>
+<ul><li>Toutes les relations exécutables</li><li>Objets illimités</li><li>Modules cloud Entra ID et AWS</li><li>Rapport sans mention</li><li>Support par courriel, 48 h</li><li>Mises à jour incluses</li></ul>
+<a class="btn btn-p" href="https://TONCOMPTE.lemonsqueezy.com/checkout/buy/REMPLACER-SOLO">Acheter</a></div>
+<div class="tier"><div class="name">Équipe</div><div class="amt">2 400 €</div><div class="per">par an, 5 opérateurs</div>
+<ul><li>Tout Solo</li><li>5 sièges, extension à l'unité</li><li>Modèles de rapport personnalisés</li><li>Accès aux builds de préversion</li><li>Support prioritaire, 24 h</li></ul>
+<a class="btn btn-s" href="https://TONCOMPTE.lemonsqueezy.com/checkout/buy/REMPLACER-EQUIPE">Acheter</a></div>
+</div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+<h2>Questions fréquentes</h2>
+<details><summary>Utiliser PathForge sur un client, c'est légal ?</summary><p>Oui. L'outil n'est pas un logiciel réglementé et ne demande aucune autorisation pour être vendu ou utilisé. Ce qui compte, c'est le mandat qui couvre le périmètre testé. L'outil n'écrit que dans l'annuaire, et uniquement quand tu passes <code>--execute</code>.</p></details>
+<details><summary>Est-ce que ça déclenche les EDR ?</summary><p>Oui, comme tout outil offensif. Le score de discrétion sert justement à choisir les chemins les moins visibles. Chaque étape documente ce qu'elle déclenche pour que tu puisses prévenir le client.</p></details>
+<details><summary>Il faut un lab Active Directory ?</summary><p>Non pour découvrir : le mode démo embarqué tourne sans réseau. Pour du réel, une room TryHackMe ou une machine Hack The Box suffit, les deux proposent des environnements AD gratuits.</p></details>
+<details><summary>Quelles dépendances ?</summary><p>Python 3.11, ldap3, impacket, dnspython, cryptography. impacket et certipy ne sont nécessaires que pour les relations qui les utilisent : leur absence est signalée, jamais contournée en silence.</p></details>
+<details><summary>Ça fonctionne hors ligne ?</summary><p>Oui. La vérification de licence est locale, en HMAC. Aucun appel réseau, aucune télémétrie, aucune donnée de mission transmise.</p></details>
+<details><summary>Politique de remboursement ?</summary><p>Trente jours, sans justification. Un courriel suffit, la clé est révoquée.</p></details>
+<details><summary>La licence est-elle liée à une machine ?</summary><p>Non. Une clé est nominative et couvre un opérateur sur autant de machines qu'il veut. Le nom est encodé dans la clé, le partage se voit donc immédiatement.</p></details>
+<details><summary>Les mises à jour sont-elles payantes ?</summary><p>Non pendant la durée de la licence. À l'échéance, tu gardes la dernière version téléchargée et tu peux renouveler à tarif réduit.</p></details>
+</div></section>
+
+<section class="final"><div class="wrap">
+<h2>Installe en deux minutes</h2>
+<p class="sub">Un fichier, trois commandes, un rapport. Commence sur le lab embarqué, branche ton domaine ensuite.</p>
+<div class="cta" style="justify-content:center"><a class="btn btn-p" href="#pricing">Télécharger PathForge</a><a class="btn btn-s" href="#">Lire la documentation</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<div class="fcols">
+<div><h4>Produit</h4><a href="#features">Fonctionnalités</a><a href="#compare">Comparaison</a><a href="#pricing">Tarifs</a><a href="#">Journal des versions</a></div>
+<div><h4>Ressources</h4><a href="#">Documentation</a><a href="#">Guide de démarrage</a><a href="#">Lab de démonstration</a><a href="#">Modèles de rapport</a></div>
+<div><h4>Entreprise</h4><a href="#">Support</a><a href="#">Contact</a><a href="#">Devis équipe</a></div>
+<div><h4>Légal</h4><a href="#mentions">Mentions légales</a><a href="#cgv">CGV</a><a href="#confidentialite">Confidentialité</a></div>
+</div>
+<div class="legal" id="mentions">
+<p><strong>Éditeur.</strong> [Raison sociale], [forme juridique], [adresse], SIREN [numéro], TVA [numéro]. Directeur de publication : [nom]. Contact : contact@[domaine].</p>
+<p><strong>Hébergeur.</strong> [Nom de l'hébergeur], [adresse], [téléphone].</p>
+<p id="cgv"><strong>Conditions de vente.</strong> Licences nominatives, non transférables, valables douze mois. Droit de rétractation de quatorze jours pour les consommateurs, trente jours de remboursement commercial. La licence couvre l'usage de l'outil, pas la garantie de résultat sur un périmètre donné.</p>
+<p id="confidentialite"><strong>Données.</strong> Le site ne dépose aucun cookie publicitaire. Les paiements sont traités par [prestataire] ; PathForge n'a accès qu'à l'adresse de courriel et au nom du titulaire de licence.</p>
+<p><strong>Régime.</strong> Produit à double usage civil et offensif. Aucune autorisation d'exportation particulière pour l'Union européenne. Utilisation sur périmètre autorisé uniquement.</p>
+<p class="copy">© <span id="y">2026</span> [Raison sociale]. Tous droits réservés.</p>
+</div>
+</div></footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html><meta charset=utf-8><title>PathForge</title><style>
+body{font-family:Inter,system-ui,sans-serif;margin:0;padding:32px;background:#0f1115;color:#e6e8ee}
+h1{font-size:24px;font-weight:500;margin:0 0 4px}
+h2{font-size:16px;font-weight:500;margin:32px 0 8px;color:#9aa3b2;text-transform:uppercase;letter-spacing:.06em}
+.meta{color:#7c8494;font-size:13px;margin-bottom:24px}
+.path{border:1px solid #232833;border-radius:6px;padding:16px;margin-bottom:16px;background:#141821}
+.path.hot{border-color:#b91c1c}
+.score{float:right;font-size:12px;color:#7c8494}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #1d222c;vertical-align:top}
+th{color:#7c8494;font-weight:500}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+pre{background:#0b0e13;border:1px solid #1d222c;border-radius:4px;padding:10px;overflow-x:auto;white-space:pre-wrap}
+.ok{color:#22c55e}.ko{color:#ef4444}.idle{color:#f59e0b}
+.tag{display:inline-block;font-size:11px;border:1px solid #2b3240;border-radius:3px;padding:1px 6px;color:#9aa3b2}
+</style>
+<h1>PathForge - rapport de chemins d'attaque</h1>
+<div class="meta">11/12/2026 20:15 &middot; domaine démo &middot; 18 objets &middot; licence COMMUNAUTE (édition communautaire)</div>
+<div class="path hot"><span class="score">score de discrétion 2</span>
+<h3 style='margin:0 0 12px;font-size:15px;font-weight:500'>Chemin 1</h3>
+<table><tr><th>#</th><th>source</th><th>relation</th><th>cible</th><th>MITRE</th><th>état</th><th>preuve</th></tr>
+<tr><td>1</td><td>helpdesk</td><td>AddMember</td><td>Server Operators</td><td>T1098</td><td class='idle'>non exécuté</td><td><pre>-</pre></td></tr>
+</table>
+<p style='font-size:12px;color:#9aa3b2'><span class='tag'>AddMember</span> Retirer le droit Write Members. Auditer l&#x27;appartenance des groupes privilégiés.</p>
+</div>
+<div class="path hot"><span class="score">score de discrétion 3</span>
+<h3 style='margin:0 0 12px;font-size:15px;font-weight:500'>Chemin 2</h3>
+<table><tr><th>#</th><th>source</th><th>relation</th><th>cible</th><th>MITRE</th><th>état</th><th>preuve</th></tr>
+<tr><td>1</td><td>helpdesk</td><td>GenericAll</td><td>svc_sql</td><td>T1098</td><td class='idle'>non exécuté</td><td><pre>-</pre></td></tr>
+<tr><td>2</td><td>svc_sql</td><td>DCSync</td><td>CORP.LOCAL</td><td>T1003.006</td><td class='idle'>non exécuté</td><td><pre>-</pre></td></tr>
+</table>
+<p style='font-size:12px;color:#9aa3b2'><span class='tag'>GenericAll</span> Remplacer GenericAll par le droit minimal nécessaire (souvent WriteProperty ciblé).</p>
+<p style='font-size:12px;color:#9aa3b2'><span class='tag'>DCSync</span> Limiter les droits de réplication aux seuls contrôleurs de domaine et comptes de service dédiés.</p>
+</div>
+<div class="path hot"><span class="score">score de discrétion 3</span>
+<h3 style='margin:0 0 12px;font-size:15px;font-weight:500'>Chemin 3</h3>
+<table><tr><th>#</th><th>source</th><th>relation</th><th>cible</th><th>MITRE</th><th>état</th><th>preuve</th></tr>
+<tr><td>1</td><td>helpdesk</td><td>AddMember</td><td>Server Operators</td><td>T1098</td><td class='idle'>non exécuté</td><td><pre>-</pre></td></tr>
+<tr><td>2</td><td>Server Operators</td><td>AdminTo</td><td>DC01</td><td>T1021.002</td><td class='idle'>non exécuté</td><td><pre>-</pre></td></tr>
+</table>
+<p style='font-size:12px;color:#9aa3b2'><span class='tag'>AddMember</span> Retirer le droit Write Members. Auditer l&#x27;appartenance des groupes privilégiés.</p>
+<p style='font-size:12px;color:#9aa3b2'><span class='tag'>AdminTo</span> Nettoyer les groupes Administrateurs locaux, utiliser LAPS.</p>
+</div>
+<div class="path"><span class="score">score de discrétion 5</span>
+<h3 style='margin:0 0 12px;font-size:15px;font-weight:500'>Chemin 4</h3>
+<table><tr><th>#</th><th>source</th><th>relation</th><th>cible</th><th>MITRE</th><th>état</th><th>preuve</th></tr>
+<tr><td>1</td><td>helpdesk</td><td>AddMember</td><td>Server Operators</td><td>T1098</td><td class='idle'>non exécuté</td><td><pre>-</pre></td></tr>
+<tr><td>2</td><td>Server Operators</td><td>AdminTo</td><td>FS01</td><td>T1021.002</td><td class='idle'>non exécuté</td><td><pre>-</pre></td></tr>
+<tr><td>3</td><td>FS01</td><td>HasSession</td><td>alice</td><td>T1033</td><td class='idle'>non exécuté</td><td><pre>-</pre></td></tr>
+<tr><td>4</td><td>alice</td><td>MemberOf</td><td>Domain Admins</td><td>-</td><td class='idle'>non exécuté</td><td><pre>-</pre></td></tr>
+</table>
+<p style='font-size:12px;color:#9aa3b2'><span class='tag'>AddMember</span> Retirer le droit Write Members. Auditer l&#x27;appartenance des groupes privilégiés.</p>
+<p style='font-size:12px;color:#9aa3b2'><span class='tag'>AdminTo</span> Nettoyer les groupes Administrateurs locaux, utiliser LAPS.</p>
+<p style='font-size:12px;color:#9aa3b2'><span class='tag'>HasSession</span> Supprimer les sessions de comptes privilégiés sur les postes utilisateurs.</p>
+</div>
+<h2>Journal complet</h2><table><tr><th>horodatage</th><th>étape</th><th>relation</th><th>état</th></tr>
+</table>
+<p style='margin-top:32px;color:#7c8494;font-size:12px'>Édition communautaire : exécution limitée à 6 relations. Clé pro : python pathforge.py --make-key TON_NOM</p>
