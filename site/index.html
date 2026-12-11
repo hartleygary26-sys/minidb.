@@ -4,14 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PathForge — de la cartographie AD à Domain Admin, avec les preuves</title>
-<meta name="description" content="PathForge collecte Active Directory, calcule le chemin le plus discret vers Domain Admin, exécute les étapes et produit le rapport horodaté. Outil local, licence hors ligne.">
-<link rel="canonical" href="https://pathforge.io/">
+<meta name="description" content="PathForge collecte Active Directory, calcule le chemin le plus discret vers Domain Admin, exécute les étapes et produit le rapport horodaté. Outil local, licence hors ligne, paiement Mobile Money.">
+<link rel="canonical" href="https://hartleygary26-sys.github.io/minidb/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PathForge — BloodHound cartographie, PathForge marche le chemin">
-<meta property="og:description" content="Collecte AD, chemins pondérés par discrétion, exécution réelle, rapport prêt à livrer.">
-<meta property="og:url" content="https://pathforge.io/">
-<meta property="og:image" content="https://pathforge.io/og.png">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Collecte AD, chemins pondérés par discrétion, exécution réelle, rapport prêt à livrer. Licence hors ligne.">
+<meta property="og:url" content="https://hartleygary26-sys.github.io/minidb/">
 <meta name="theme-color" content="#0b0d11">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' fill='%230b0d11'/%3E%3Crect x='2' y='2' width='7' height='7' fill='%23e5484d'/%3E%3Crect x='11' y='11' width='7' height='7' fill='%23e5484d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,6 +37,8 @@ header{position:sticky;top:0;background:rgba(11,13,17,.92);backdrop-filter:blur(
 .btn-p:hover{background:#c93c41}
 .btn-s{color:var(--fg)}
 .btn-s:hover{background:var(--bg2);border-color:#333a47}
+.wa{background:#25d366;border-color:#25d366;color:#07130b}
+.wa:hover{background:#1fb857}
 .hero{padding:72px 0 56px;border-bottom:1px solid var(--line)}
 .badge{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:4px 11px;margin-bottom:22px}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
@@ -53,7 +53,7 @@ h1 em{font-style:normal;color:var(--acc)}
 .term-bar{display:flex;gap:6px;padding:10px 13px;border-bottom:1px solid var(--line)}
 .term-bar i{width:9px;height:9px;border-radius:50%;background:#2b3140}
 .term pre{margin:0;padding:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.75;overflow-x:auto;color:#c3cad8}
-.term .c{color:#5d6678}.term .g{color:var(--ok)}.term .y{color:#f59e0b}
+.term .c{color:#5d6678}.term .g{color:var(--ok)}
 section{padding:64px 0;border-bottom:1px solid var(--line)}
 h2{font-size:24px;font-weight:500;letter-spacing:-.02em;margin:0 0 10px}
 .sub{color:var(--mut);max-width:60ch;margin:0 0 36px}
@@ -69,16 +69,22 @@ th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vert
 th{color:var(--mut);font-weight:500;font-size:12px}
 td:first-child{color:var(--fg)}
 .yes{color:var(--ok)}.no{color:#4d5666}
-.price{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.price{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .tier{border:1px solid var(--line);border-radius:6px;padding:22px;background:var(--bg2);display:flex;flex-direction:column}
 .tier.hl{border-color:var(--acc)}
 .tier .name{font-size:13px;color:var(--mut);margin-bottom:10px}
-.tier .amt{font-size:30px;font-weight:500;letter-spacing:-.02em;line-height:1}
+.tier .amt{font-size:26px;font-weight:500;letter-spacing:-.02em;line-height:1}
+.tier .amt small{font-size:13px;color:var(--mut);font-weight:400}
 .tier .per{font-size:12px;color:var(--mut);margin:6px 0 18px}
 .tier ul{list-style:none;padding:0;margin:0 0 22px;font-size:13px;color:var(--mut);flex:1}
 .tier li{padding:5px 0 5px 20px;position:relative}
 .tier li::before{content:"—";position:absolute;left:0;color:#39404e}
 .tier .btn{text-align:center}
+.pay{border:1px solid var(--line);border-radius:6px;padding:20px;background:var(--bg2);margin-bottom:16px}
+.pay ol{margin:0;padding-left:20px;color:var(--mut);font-size:13.5px}
+.pay li{padding:5px 0}
+.pay strong{color:var(--fg);font-weight:500}
+.wanum{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:var(--fg);letter-spacing:.02em}
 details{border-bottom:1px solid var(--line);padding:14px 0}
 summary{cursor:pointer;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}
@@ -105,8 +111,8 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:#1a1e26
 <a class="skip" href="#main">Aller au contenu</a>
 <header><div class="wrap"><div class="nav">
 <a class="brand" href="#"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#e5484d"/><rect x="12" y="1" width="7" height="7" rx="1.5" fill="#39404e"/><rect x="1" y="12" width="7" height="7" rx="1.5" fill="#39404e"/><rect x="12" y="12" width="7" height="7" rx="1.5" fill="#e5484d"/></svg>PathForge</a>
-<nav><a href="#how">Fonctionnement</a><a href="#features">Fonctionnalités</a><a href="#compare">Comparaison</a><a href="#pricing">Tarifs</a><a href="#faq">FAQ</a></nav>
-<a class="btn btn-p" href="#pricing">Télécharger</a>
+<nav><a href="#how">Fonctionnement</a><a href="#features">Fonctionnalités</a><a href="#compare">Comparaison</a><a href="#pricing">Tarifs</a><a href="#pay">Paiement</a><a href="#faq">FAQ</a></nav>
+<a class="btn wa" href="https://wa.me/2250779980463?text=Bonjour%2C%20je%20veux%20acheter%20PathForge">WhatsApp</a>
 </div></div></header>
 
 <main id="main">
@@ -114,7 +120,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:#1a1e26
 <div class="badge"><span class="dot"></span>v1.0 · Windows · macOS · Linux</div>
 <h1>BloodHound cartographie. <em>PathForge marche le chemin.</em></h1>
 <p class="lead">Collecte Active Directory, calcul du chemin le plus discret vers Domain Admin, exécution des étapes, preuve horodatée de chaque saut. Le rapport se rédige pendant l'attaque.</p>
-<div class="cta"><a class="btn btn-p" href="#pricing">Télécharger l'édition communautaire</a><a class="btn btn-s" href="#pricing">Voir les tarifs</a></div>
+<div class="cta"><a class="btn btn-p" href="https://github.com/hartleygary26-sys/minidb/releases/latest/download/pathforge.py">Télécharger l'édition communautaire</a><a class="btn btn-s" href="#pricing">Voir les tarifs</a></div>
 <div class="meta"><span>Python 3.11</span><span>100 % local</span><span>Zéro télémétrie</span><span>Fonctionne hors ligne</span></div>
 <div class="term"><div class="term-bar"><i></i><i></i><i></i></div>
 <pre><span class="c">$</span> python pathforge.py --demo --execute
@@ -151,7 +157,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:#1a1e26
 <div class="card"><h3>Score de discrétion</h3><p>Chaque relation porte un poids de bruit. Le moteur trie les chemins par impact sur les journaux, pas par nombre de sauts.</p></div>
 <div class="card"><h3>Exécution réelle des ACL</h3><p>ForceChangePassword, AddMember, WriteDacl, WriteOwner en ldap3 direct. Kerberoast, AS-REP, RBCD, ESC1, DCSync via impacket et certipy.</p></div>
 <div class="card"><h3>Lab de démonstration embarqué</h3><p>Dix-huit objets, quatre chemins vers Domain Admins, zéro serveur à monter. Tu vois un rapport complet avant même d'avoir un domaine.</p></div>
-<div class="card"><h3>Licence hors ligne</h3><p>Clé HMAC vérifiée localement, sans appel réseau. Les fonctions payantes sont déverrouillées par la clé, pas par un serveur.</p></div>
+<div class="card"><h3>Licence hors ligne</h3><p>Clé Ed25519 vérifiée localement, module payant chiffré en AES-GCM. Aucun appel réseau, aucune donnée de mission transmise.</p></div>
 <div class="card"><h3>Rapport exploitable</h3><p>Chemins rejouables, captures horodatées, priorisation des remédiations, export HTML autonome. Conçu pour être annexé à un livrable client.</p></div>
 </div>
 </div></section>
@@ -173,18 +179,36 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:#1a1e26
 
 <section id="pricing"><div class="wrap">
 <h2>Tarifs</h2>
-<p class="sub">Licence par opérateur, valable un an, mises à jour incluses. Pas de palier caché, pas de facturation à l'objet.</p>
+<p class="sub">Licence par opérateur, valable un an, mises à jour incluses. Paiement Mobile Money ou virement, livraison par WhatsApp sous 24 h.</p>
 <div class="price">
-<div class="tier"><div class="name">Communauté</div><div class="amt">0 €</div><div class="per">pour toujours</div>
+<div class="tier"><div class="name">Communauté</div><div class="amt">0 <small>FCFA</small></div><div class="per">pour toujours</div>
 <ul><li>Collecte et graphe complets</li><li>6 relations exécutables</li><li>2 000 objets maximum</li><li>Rapport avec mention d'édition</li><li>Lab de démonstration</li></ul>
-<a class="btn btn-s" href="https://github.com/TONCOMPTE/pathforge/releases/latest">Télécharger</a></div>
-<div class="tier hl"><div class="name">Solo</div><div class="amt">490 €</div><div class="per">par an et par opérateur</div>
-<ul><li>Toutes les relations exécutables</li><li>Objets illimités</li><li>Modules cloud Entra ID et AWS</li><li>Rapport sans mention</li><li>Support par courriel, 48 h</li><li>Mises à jour incluses</li></ul>
-<a class="btn btn-p" href="https://TONCOMPTE.lemonsqueezy.com/checkout/buy/REMPLACER-SOLO">Acheter</a></div>
-<div class="tier"><div class="name">Équipe</div><div class="amt">2 400 €</div><div class="per">par an, 5 opérateurs</div>
+<a class="btn btn-s" href="https://github.com/hartleygary26-sys/minidb/releases/latest/download/pathforge.py">Télécharger</a></div>
+<div class="tier hl"><div class="name">Solo</div><div class="amt">350 000 <small>FCFA</small></div><div class="per">par an et par opérateur</div>
+<ul><li>Toutes les relations exécutables</li><li>Objets illimités</li><li>Module pro déchiffré par licence</li><li>Rapport sans mention</li><li>Support WhatsApp, 48 h</li><li>Mises à jour incluses</li></ul>
+<a class="btn btn-p" href="https://wa.me/2250779980463?text=Bonjour%2C%20je%20veux%20acheter%20la%20licence%20Solo%20de%20PathForge%20%28350%20000%20FCFA%29">Commander</a></div>
+<div class="tier"><div class="name">Équipe</div><div class="amt">1 600 000 <small>FCFA</small></div><div class="per">par an, 5 opérateurs</div>
 <ul><li>Tout Solo</li><li>5 sièges, extension à l'unité</li><li>Modèles de rapport personnalisés</li><li>Accès aux builds de préversion</li><li>Support prioritaire, 24 h</li></ul>
-<a class="btn btn-s" href="https://TONCOMPTE.lemonsqueezy.com/checkout/buy/REMPLACER-EQUIPE">Acheter</a></div>
+<a class="btn btn-s" href="https://wa.me/2250779980463?text=Bonjour%2C%20je%20veux%20acheter%20la%20licence%20%C3%89quipe%20de%20PathForge%20%281%20600%20000%20FCFA%29">Commander</a></div>
 </div>
+</div></section>
+
+<section id="pay"><div class="wrap">
+<h2>Paiement</h2>
+<p class="sub">Les transactions se font manuellement, par WhatsApp. Tu écris, on confirme le moyen de paiement, la licence part dès réception.</p>
+<div class="pay">
+<ol>
+<li>Écris sur WhatsApp au <span class="wanum">+225 07 79 98 04 63</span> en précisant la licence voulue.</li>
+<li>Tu reçois le moyen de paiement (Mobile Money, virement, ou lien Genius Pay).</li>
+<li>Envoie la preuve de paiement et le nom à inscrire sur la licence.</li>
+<li><strong>Livraison sous 24 h</strong> : archive complète, clé nominative, notice d'installation.</li>
+</ol>
+</div>
+<div class="cta">
+<a class="btn wa" href="https://wa.me/2250779980463?text=Bonjour%2C%20je%20veux%20acheter%20PathForge.%20Licence%20voulue%20%3A%20">Écrire sur WhatsApp</a>
+<a class="btn btn-s" href="https://wa.me/2250779980463?text=Bonjour%2C%20j%27ai%20une%20question%20technique%20sur%20PathForge">Poser une question</a>
+</div>
+<p style="color:var(--mut);font-size:12.5px;margin-top:24px">La licence est nominative, elle fonctionne hors ligne sur autant de machines que tu veux. Remboursement trente jours, sans justification.</p>
 </div></section>
 
 <section id="faq"><div class="wrap">
@@ -193,8 +217,9 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:#1a1e26
 <details><summary>Est-ce que ça déclenche les EDR ?</summary><p>Oui, comme tout outil offensif. Le score de discrétion sert justement à choisir les chemins les moins visibles. Chaque étape documente ce qu'elle déclenche pour que tu puisses prévenir le client.</p></details>
 <details><summary>Il faut un lab Active Directory ?</summary><p>Non pour découvrir : le mode démo embarqué tourne sans réseau. Pour du réel, une room TryHackMe ou une machine Hack The Box suffit, les deux proposent des environnements AD gratuits.</p></details>
 <details><summary>Quelles dépendances ?</summary><p>Python 3.11, ldap3, impacket, dnspython, cryptography. impacket et certipy ne sont nécessaires que pour les relations qui les utilisent : leur absence est signalée, jamais contournée en silence.</p></details>
-<details><summary>Ça fonctionne hors ligne ?</summary><p>Oui. La vérification de licence est locale, en HMAC. Aucun appel réseau, aucune télémétrie, aucune donnée de mission transmise.</p></details>
-<details><summary>Politique de remboursement ?</summary><p>Trente jours, sans justification. Un courriel suffit, la clé est révoquée.</p></details>
+<details><summary>Ça fonctionne hors ligne ?</summary><p>Oui. La vérification de licence est locale, en Ed25519. Aucun appel réseau, aucune télémétrie, aucune donnée de mission transmise.</p></details>
+<details><summary>Combien de temps pour recevoir la licence ?</summary><p>Sous 24 h après confirmation du paiement. En pratique souvent en quelques heures, sur les horaires de bureau en Côte d'Ivoire (GMT).</p></details>
+<details><summary>Quels moyens de paiement ?</summary><p>Mobile Money, virement bancaire, et lien Genius Pay pour l'Afrique de l'Ouest. Le détail est donné par WhatsApp.</p></details>
 <details><summary>La licence est-elle liée à une machine ?</summary><p>Non. Une clé est nominative et couvre un opérateur sur autant de machines qu'il veut. Le nom est encodé dans la clé, le partage se voit donc immédiatement.</p></details>
 <details><summary>Les mises à jour sont-elles payantes ?</summary><p>Non pendant la durée de la licence. À l'échéance, tu gardes la dernière version téléchargée et tu peux renouveler à tarif réduit.</p></details>
 </div></section>
@@ -202,24 +227,24 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:#1a1e26
 <section class="final"><div class="wrap">
 <h2>Installe en deux minutes</h2>
 <p class="sub">Un fichier, trois commandes, un rapport. Commence sur le lab embarqué, branche ton domaine ensuite.</p>
-<div class="cta" style="justify-content:center"><a class="btn btn-p" href="#pricing">Télécharger PathForge</a><a class="btn btn-s" href="#">Lire la documentation</a></div>
+<div class="cta" style="justify-content:center"><a class="btn btn-p" href="https://github.com/hartleygary26-sys/minidb/releases/latest/download/pathforge.py">Télécharger PathForge</a><a class="btn wa" href="https://wa.me/2250779980463?text=Bonjour%2C%20je%20veux%20une%20licence%20PathForge">Commander</a></div>
 </div></section>
 </main>
 
 <footer><div class="wrap">
 <div class="fcols">
-<div><h4>Produit</h4><a href="#features">Fonctionnalités</a><a href="#compare">Comparaison</a><a href="#pricing">Tarifs</a><a href="#">Journal des versions</a></div>
-<div><h4>Ressources</h4><a href="#">Documentation</a><a href="#">Guide de démarrage</a><a href="#">Lab de démonstration</a><a href="#">Modèles de rapport</a></div>
-<div><h4>Entreprise</h4><a href="#">Support</a><a href="#">Contact</a><a href="#">Devis équipe</a></div>
+<div><h4>Produit</h4><a href="#features">Fonctionnalités</a><a href="#compare">Comparaison</a><a href="#pricing">Tarifs</a><a href="#pay">Paiement</a></div>
+<div><h4>Ressources</h4><a href="#faq">FAQ</a><a href="https://github.com/hartleygary26-sys/minidb">Dépôt</a><a href="https://github.com/hartleygary26-sys/minidb/releases">Versions</a></div>
+<div><h4>Contact</h4><a href="https://wa.me/2250779980463?text=Bonjour%2C%20je%20vous%20contacte%20au%20sujet%20de%20PathForge">WhatsApp +225 07 79 98 04 63</a><a href="#pay">Commander</a></div>
 <div><h4>Légal</h4><a href="#mentions">Mentions légales</a><a href="#cgv">CGV</a><a href="#confidentialite">Confidentialité</a></div>
 </div>
 <div class="legal" id="mentions">
-<p><strong>Éditeur.</strong> [Raison sociale], [forme juridique], [adresse], SIREN [numéro], TVA [numéro]. Directeur de publication : [nom]. Contact : contact@[domaine].</p>
-<p><strong>Hébergeur.</strong> [Nom de l'hébergeur], [adresse], [téléphone].</p>
-<p id="cgv"><strong>Conditions de vente.</strong> Licences nominatives, non transférables, valables douze mois. Droit de rétractation de quatorze jours pour les consommateurs, trente jours de remboursement commercial. La licence couvre l'usage de l'outil, pas la garantie de résultat sur un périmètre donné.</p>
-<p id="confidentialite"><strong>Données.</strong> Le site ne dépose aucun cookie publicitaire. Les paiements sont traités par [prestataire] ; PathForge n'a accès qu'à l'adresse de courriel et au nom du titulaire de licence.</p>
-<p><strong>Régime.</strong> Produit à double usage civil et offensif. Aucune autorisation d'exportation particulière pour l'Union européenne. Utilisation sur périmètre autorisé uniquement.</p>
-<p class="copy">© <span id="y">2026</span> [Raison sociale]. Tous droits réservés.</p>
+<p><strong>Éditeur.</strong> Gary Hartley, éditeur individuel, Abidjan, Côte d'Ivoire. Contact : +225 07 79 98 04 63 (WhatsApp).</p>
+<p><strong>Hébergement.</strong> GitHub Pages, GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+<p id="cgv"><strong>Conditions de vente.</strong> Licences nominatives, non transférables, valables douze mois à compter de la délivrance. Prix en francs CFA, payables d'avance. Remboursement de trente jours sans justification, la clé étant alors révoquée. La licence couvre l'usage de l'outil, pas la garantie de résultat sur un périmètre donné.</p>
+<p id="confidentialite"><strong>Données.</strong> Le site ne dépose aucun cookie. Les échanges de paiement se font par WhatsApp ; seuls le nom et la preuve de paiement sont conservés, le temps de la licence.</p>
+<p><strong>Régime.</strong> Produit à double usage civil et offensif. Utilisation sur périmètre autorisé uniquement.</p>
+<p class="copy">© <span id="y">2026</span> Gary Hartley. Tous droits réservés.</p>
 </div>
 </div></footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
